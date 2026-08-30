@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Video compartido</title>
+<style>
+  :root{
+    --bg:#050708;
+    --green:#25ff8a;
+    --red:#ff3b3b;
+    --white:#f5f7f8;
+    --muted:#8fa09a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);font-family:Consolas,Monaco,'Courier New',monospace;color:var(--green);overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;padding:18px}
+  .screen{width:min(760px,100%);min-height:560px;border:1px solid #153426;border-radius:18px;padding:22px;background:radial-gradient(circle at top,#0c1712 0,#050708 55%);box-shadow:0 0 45px rgba(37,255,138,.08)}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+  .dot{width:10px;height:10px;background:var(--red);border-radius:50%;box-shadow:0 0 12px rgba(255,59,59,.8);animation:pulse 1s infinite}
+  .status{font-size:12px;letter-spacing:2px;color:#9db4aa}
+  .title{font-size:clamp(22px,5vw,40px);font-weight:800;letter-spacing:1px;margin:10px 0 4px;text-shadow:0 0 15px rgba(37,255,138,.25)}
+  .subtitle{color:#93a9a0;font-size:14px;margin-bottom:26px}
+  .terminal{height:260px;overflow:hidden;border:1px solid #163628;border-radius:12px;padding:16px;background:#020403;font-size:14px;line-height:1.55}
+  .line{opacity:0;transform:translateY(5px);animation:show .25s forwards}
+  .progressWrap{margin-top:22px}
+  .progressLabel{display:flex;justify-content:space-between;font-size:13px;color:#b9c8c1;margin-bottom:8px}
+  .bar{height:14px;background:#0b1410;border-radius:999px;overflow:hidden;border:1px solid #163628}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#19d86f,#25ff8a);box-shadow:0 0 20px rgba(37,255,138,.35);transition:width .25s ease}
+  .big{font-size:clamp(24px,6vw,46px);font-weight:900;text-align:center;margin:26px 0 10px}
+  .danger{color:var(--red);text-shadow:0 0 16px rgba(255,59,59,.35)}
+  .hidden{display:none}
+  .reveal{text-align:center;color:var(--white);animation:pop .5s ease}
+  .reveal h1{font-size:clamp(34px,9vw,72px);margin:20px 0 8px}
+  .reveal p{font-family:Arial,sans-serif;font-size:18px;line-height:1.5;color:#d8dede}
+  .badge{display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid #2f5745;border-radius:999px;color:var(--green);font-family:Arial,sans-serif}
+  .small{margin-top:18px;font-family:Arial,sans-serif;color:#9ba8a2;font-size:13px}
+  @keyframes show{to{opacity:1;transform:none}}
+  @keyframes pulse{50%{opacity:.35}}
+  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+  <div class="screen" id="main">
+    <div class="top"><div class="status">SECURE SESSION // MOBILE</div><div class="dot"></div></div>
+    <div class="title" id="headline">Inicializando conexión…</div>
+    <div class="subtitle">Verificando compatibilidad del dispositivo</div>
+    <div class="terminal" id="terminal"></div>
+    <div class="progressWrap">
+      <div class="progressLabel"><span id="stage">Preparando sesión</span><span id="pct">0%</span></div>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+    </div>
+    <div class="big hidden" id="connected">DISPOSITIVO CONECTADO</div>
+  </div>
+
+  <div class="screen hidden reveal" id="reveal">
+    <div class="top"><div class="status">SESSION CLOSED</div><div class="dot" style="background:#25ff8a;box-shadow:0 0 12px rgba(37,255,138,.8)"></div></div>
+    <h1>😂 ¡CAÍSTE!</h1>
+    <p>Esto era solo una broma.<br><strong>No se accedió a tu teléfono, cámara, archivos ni datos.</strong></p>
+    <div class="badge">Tu dispositivo está completamente a salvo</div>
+    <div class="small">Puedes cerrar esta página con tranquilidad.</div>
+  </div>
+
+<script>
+const terminal = document.getElementById('terminal');
+const fill = document.getElementById('fill');
+const pct = document.getElementById('pct');
+const stage = document.getElementById('stage');
+const connected = document.getElementById('connected');
+const headline = document.getElementById('headline');
+
+const lines = [
+  '▶ Analizando entorno del navegador…',
+  '▶ Identificando plataforma móvil…',
+  '▶ Generando sesión temporal cifrada…',
+  '▶ Estableciendo canal de comunicación…',
+  '▶ Sincronizando parámetros de sesión…',
+  '▶ Validando respuesta del dispositivo…',
+  '▶ Confirmación recibida…',
+  '▶ Finalizando enlace visual…'
+];
+
+let i = 0;
+function addLine(){
+  if(i >= lines.length) return;
+  const div = document.createElement('div');
+  div.className = 'line';
+  div.textContent = lines[i++];
+  terminal.appendChild(div);
+  terminal.scrollTop = terminal.scrollHeight;
+}
+
+let progress = 0;
+const timer = setInterval(() => {
+  progress += Math.floor(Math.random()*7)+4;
+  if(progress > 100) progress = 100;
+  fill.style.width = progress + '%';
+  pct.textContent = progress + '%';
+
+  if(progress < 25) stage.textContent = 'Preparando sesión';
+  else if(progress < 55) stage.textContent = 'Estableciendo conexión';
+  else if(progress < 85) stage.textContent = 'Sincronizando dispositivo';
+  else stage.textContent = 'Confirmando acceso visual';
+
+  if(progress % 12 < 6) addLine();
+
+  if(progress === 100){
+    clearInterval(timer);
+    headline.textContent = 'Conexión establecida';
+    connected.classList.remove('hidden');
+    connected.classList.add('danger');
+    setTimeout(() => {
+      document.getElementById('main').classList.add('hidden');
+      document.getElementById('reveal').classList.remove('hidden');
+    }, 2200);
+  }
+}, 420);
+
+setTimeout(addLine, 300);
+</script>
+</body>
+</html>
